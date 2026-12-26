@@ -1,0 +1,25 @@
+[Unit]
+Description=DPI bypass for HTTPS
+After=network.target nftables.service
+
+[Service]
+Type=notify
+WatchdogSec=60
+ExecStart=/usr/bin/python3 /usr/local/lib/dpi-bypass/dpi-bypass.py
+# Also runs after a crash, so the redirect never outlives the program.
+ExecStopPost=-/usr/bin/env nft "table inet dpi_bypass; delete table inet dpi_bypass"
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+LimitNOFILE=65536
+
+DynamicUser=yes
+AmbientCapabilities=CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
